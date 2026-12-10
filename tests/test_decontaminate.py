@@ -28,7 +28,7 @@ def test_registry_integrity():
     assert len(names) == len(set(names)), "Duplicate benchmark names in BENCHMARK_SPECS"
     # Official OpenEuroLLM/post-training-decontamination core benchmarks must all be present
     required = {
-        "math500", "aime24", "aime25", "amc23", "jeebench", "gpqa_diamond",
+        "math500", "aime24", "aime25", "amc23", "jeebench", "gpqa_diamond", "gpqa_extended",
         "livecodebench_v6", "humaneval", "mbpp", "ifeval", "m_ifeval",
         "alpaca_eval", "arena_hard_v20", "m_arena_hard_v20",
         "comparia", "lmarena_55k", "lmarena_100k", "lmarena_140k",

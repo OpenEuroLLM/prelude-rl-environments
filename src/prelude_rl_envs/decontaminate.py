@@ -596,6 +596,22 @@ BENCHMARK_SPECS: list[BenchmarkSpec] = [
         },
     ),
     BenchmarkSpec(
+        name="gpqa_extended",
+        tier="oellm_posttrain_extended",
+        group="science_knowledge",
+        source="Idavidrein/gpqa",
+        provenance="oellm-eval sample-exclusion.yaml (superset of gpqa_diamond and gpqa_main, 546 questions)",
+        loader="hf_dataset",
+        gated=True,
+        params={
+            "repo_id": "Idavidrein/gpqa",
+            "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6",
+            "subsets": ["gpqa_extended"],
+            "splits": ["train"],
+            "fields": ["Question"],
+        },
+    ),
+    BenchmarkSpec(
         name="mmlu_pro",
         tier="oellm_posttrain_extended",
         group="science_knowledge",
