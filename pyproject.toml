@@ -37,6 +37,7 @@ prelude-code-api = "prelude_rl_envs.code_api_app:main"
 prelude-validate = "prelude_rl_envs.validate:main"
 prelude-aggregate = "prelude_rl_envs.aggregate:main"
 prelude-build-dataset = "prelude_rl_envs.build_dataset:main"
+prelude-decontaminate = "prelude_rl_envs.decontaminate:main"
 
 [build-system]
 requires = ["hatchling"]

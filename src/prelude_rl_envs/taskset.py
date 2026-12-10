@@ -25,6 +25,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Literal
 
+from pydantic import Field
 import verifiers.v1 as vf
 
 from prelude_rl_envs.verifiers_core import (
@@ -64,6 +65,10 @@ class PreludeRLData(vf.TaskData):
     keep: bool = True
     validation_outcome: str = "pending"
     pass_at_8_gemma4_31b: float | None = None
+    is_contaminated: bool = False
+    contamination_score: float = 0.0
+    contaminated_benchmarks: list[str] = Field(default_factory=list)
+    contamination_match_type: str = ""
 
 
 class PreludeRLTaskConfig(vf.TaskConfig):
@@ -276,6 +281,10 @@ class PreludeRLConfig(vf.TasksetConfig):
     languages: list[str] | None = None
     only_keep: bool = True
     """If True, exclude rows with ``keep == False`` (dropped during offline Gemma-4-31B validation)."""
+    exclude_contaminated: bool = True
+    """If True, exclude rows flagged with ``is_contaminated == True`` against OpenEuroLLM post-training benchmarks."""
+    exclude_benchmarks: list[str] | None = None
+    """Optional blocklist of benchmark names (used when ``exclude_contaminated=False`` for selective filtering)."""
     exclude_thinking_only: bool = False
     filter: Filter = Filter()
     task: PreludeRLTaskConfig = PreludeRLTaskConfig()
@@ -309,11 +318,18 @@ class PreludeRLTaskset(vf.Taskset[PreludeRLTask, PreludeRLConfig]):
         verif_set = set(self.config.verifiers) if self.config.verifiers else None
         src_set = set(self.config.sources) if self.config.sources else None
         lang_set = set(self.config.languages) if self.config.languages else None
+        excl_bench_set = set(self.config.exclude_benchmarks) if self.config.exclude_benchmarks else None
         flt = self.config.filter
 
         idx = 0
         for row in rows:
             if self.config.only_keep and not bool(row.get("keep", True)):
+                continue
+            row_contaminated = bool(row.get("is_contaminated", False))
+            row_contam_benches = list(row.get("contaminated_benchmarks") or [])
+            if self.config.exclude_contaminated and row_contaminated:
+                continue
+            if excl_bench_set is not None and any(b in excl_bench_set for b in row_contam_benches):
                 continue
             if self.config.exclude_thinking_only and bool(row.get("thinking_only", False)):
                 continue
@@ -350,6 +366,10 @@ class PreludeRLTaskset(vf.Taskset[PreludeRLTask, PreludeRLConfig]):
                     keep=bool(row.get("keep", True)),
                     validation_outcome=str(row.get("validation_outcome") or "pending"),
                     pass_at_8_gemma4_31b=row.get("pass_at_8_gemma4_31b"),
+                    is_contaminated=row_contaminated,
+                    contamination_score=float(row.get("contamination_score") or 0.0),
+                    contaminated_benchmarks=row_contam_benches,
+                    contamination_match_type=str(row.get("contamination_match_type") or ""),
                 ),
                 self.config.task,
             )

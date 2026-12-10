@@ -32,6 +32,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": True,
             "validation_outcome": "passed",
             "pass_at_8_gemma4_31b": 1.0,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
         {
             "id": "prelude::if::2",
@@ -56,6 +60,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": True,
             "validation_outcome": "passed",
             "pass_at_8_gemma4_31b": 1.0,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
         {
             "id": "dolci::code::3",
@@ -74,6 +82,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": True,
             "validation_outcome": "passed",
             "pass_at_8_gemma4_31b": 1.0,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
         {
             "id": "dolci_think::code_stdio::4",
@@ -92,6 +104,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": True,
             "validation_outcome": "passed",
             "pass_at_8_gemma4_31b": 1.0,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
         {
             "id": "wildguard::harmful::5",
@@ -110,6 +126,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": True,
             "validation_outcome": "rm_only",
             "pass_at_8_gemma4_31b": None,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
         {
             "id": "dolci::code::dropped",
@@ -128,6 +148,10 @@ def _make_sample_parquet(path: Path) -> Path:
             "keep": False,
             "validation_outcome": "code_missing_fn_name",
             "pass_at_8_gemma4_31b": 0.0,
+            "is_contaminated": False,
+            "contamination_score": 0.0,
+            "contaminated_benchmarks": [],
+            "contamination_match_type": "",
         },
     ]
     pq.write_table(pa.Table.from_pylist(rows, schema=unified_schema()), path)

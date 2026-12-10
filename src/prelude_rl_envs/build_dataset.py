@@ -171,6 +171,10 @@ def unified_schema() -> pa.Schema:
             ("keep", pa.bool_()),
             ("validation_outcome", pa.string()),
             ("pass_at_8_gemma4_31b", pa.float32()),
+            ("is_contaminated", pa.bool_()),
+            ("contamination_score", pa.float32()),
+            ("contaminated_benchmarks", pa.list_(pa.string())),
+            ("contamination_match_type", pa.string()),
         ]
     )
 
@@ -243,6 +247,10 @@ def _convert_prelude_rows(
                 "keep": True,
                 "validation_outcome": "pending" if verifier != "none" else "rm_only",
                 "pass_at_8_gemma4_31b": None,
+                "is_contaminated": False,
+                "contamination_score": 0.0,
+                "contaminated_benchmarks": [],
+                "contamination_match_type": "",
             }
         )
     return out
@@ -368,6 +376,10 @@ def _convert_dolci_rows(
                     "keep": True,
                     "validation_outcome": "pending" if verifier != "none" else "rm_only",
                     "pass_at_8_gemma4_31b": None,
+                    "is_contaminated": False,
+                    "contamination_score": 0.0,
+                    "contaminated_benchmarks": [],
+                    "contamination_match_type": "",
                 }
             )
     return out
@@ -417,6 +429,10 @@ def _convert_wildguard_rows(
                 "keep": True,
                 "validation_outcome": "rm_only",
                 "pass_at_8_gemma4_31b": None,
+                "is_contaminated": False,
+                "contamination_score": 0.0,
+                "contaminated_benchmarks": [],
+                "contamination_match_type": "",
             }
         )
     return out
@@ -522,6 +538,7 @@ def _dataset_card(manifest: dict[str, Any]) -> str:
         "- `n_checks`: number of IFEval constraints / code tests (`1` for math, `0` for RM-only)",
         "- `unit_id`: stratified validation shard ID `0..1023` on verifiable `train` rows (`-1` on RM-only rows)",
         "- `keep`, `validation_outcome`, `pass_at_8_gemma4_31b`: offline validation metadata (populated via `prelude-validate` + `prelude-aggregate`; safety refusals on harmful prompts are preserved untouched with `keep=True`)",
+        "- `is_contaminated`, `contamination_score`, `contaminated_benchmarks`, `contamination_match_type`: OpenEuroLLM post-training benchmark decontamination metadata (populated via `prelude-decontaminate`; **zero rows are deleted** — filter natively in `prime-rl` via `exclude_contaminated = true`, `exclude_benchmarks = [...]`, or `Filter(column=\"contamination_score\", min=0.0, max=0.0)`)",
         "",
         "## Upstream Attribution",
         "",

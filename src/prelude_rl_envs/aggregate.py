@@ -140,6 +140,10 @@ def main() -> int:
         updated_rows = []
         for r in ds_rows:
             r2 = dict(r)
+            r2.setdefault("is_contaminated", False)
+            r2.setdefault("contamination_score", 0.0)
+            r2.setdefault("contaminated_benchmarks", [])
+            r2.setdefault("contamination_match_type", "")
             if r["id"] in outcomes_by_uid:
                 out_lbl, keep_flag, pass_v = outcomes_by_uid[r["id"]]
                 r2["validation_outcome"] = out_lbl
